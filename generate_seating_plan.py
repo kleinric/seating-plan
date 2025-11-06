@@ -255,6 +255,14 @@ def write_excel(df, output_file, labs_available, total_students_input, unallocat
         percent_cell = summary_ws.cell(row=summary_ws.max_row, column=6)
         percent_cell.number_format = '0.0%'
 
+    # Add Moodle IP Restriction row with IP subnets for labs that have students allocated
+    labs_with_students = grouped.groups.keys() if hasattr(grouped, 'groups') else set()
+    ip_subnets = [labs_available.get(lab_name, {}).get("ip", "") for lab_name in labs_with_students]
+    ip_subnets = [ip for ip in ip_subnets if ip]  # Filter out empty strings
+    moodle_ip_restriction = ",".join(ip_subnets)
+    summary_ws.append([])
+    summary_ws.append(["Moodle IP Restriction:", moodle_ip_restriction])
+
     for lab, group in grouped:
         group = group.sort_values(["Row", "Seat"]).assign(Attendance="")
         ws = wb.create_sheet(title=lab)
